@@ -69,3 +69,16 @@ Whenever something about an element changes that influences the way it is displa
 Since this method is only protected, it can and should be overriden by extending classes. Since most elements define properties which are unique to them, they also need extra render logic. To keep performance high, it is not recommended to calculate that data every frame, and instead calculate it during _rerender and then save it to instance variables.
 
 If you are interested in writing your own elements, look at the corresponding documentation.
+
+## Element
+Each element implementation has a file. That file not only defines the actual `GUIElement` implementation itself, but also the styles for that element. Some elements may also define multiple variations of the same element.
+### Label
+The `Label` element is one of these classes, although you should probably only ever use one of them. The implementation defines two types of labels; a classic `Label` and a `StaticLabel`. The main difference is the usage of _rerender. `Label` does not override the _rerender method, and therefore does not have the expected performance savings. The `StaticLabel` class on the other hand, does override the _rerender method. This means that
+### Button
+### Container
+
+## Style
+### Theme
+
+## Layout
+### Linear Layouts
