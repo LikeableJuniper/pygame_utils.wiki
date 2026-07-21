@@ -46,6 +46,8 @@ class GUIElement:
 def _rerender(self)
 ```
 
+Each element also tracks certain builtin booleans which you can use in style conditions, for example `hovered`, `enabled` or `visible`.
+
 ### Constructor
 Constructing a `GUIElement` requires only one thing: a rect. `Rect`s are a concept from [pygame](https://www.pygame.org/docs/ref/rect.html). They are also just a generally convenient and short method of representing rectangle-like areas. Every `GUIElement` covers a rectangle-like area, there are no truly "round" elements (this is similar to popular rendering implementations, like HTML). The rect contains 4 floats, the elements x and y position and the elements width and height.
 
@@ -58,6 +60,8 @@ The `update` method requires an `Iterable` of pygame events, which you can obtai
 
 The `draw` method requires a pygame surface, this should usually be your `screen` (or similar) variable obtained via `pg.display.get_surface()` or `pg.display.set_mode()`. If you know what you're doing, you may also specify any surface to split your application into multiple separately drawable surfaces.
 
+You can avoid calling these methods on every element manually by adding all elements to a container and then calling `update` and `draw` on the container once. You can even nest containers!
+
 ### update_style and add_conditional_style
 Since these are two style methods, they will be covered in the style chapter.
 
@@ -68,13 +72,35 @@ Whenever something about an element changes that influences the way it is displa
 
 Since this method is only protected, it can and should be overriden by extending classes. Since most elements define properties which are unique to them, they also need extra render logic. To keep performance high, it is not recommended to calculate that data every frame, and instead calculate it during _rerender and then save it to instance variables.
 
-If you are interested in writing your own elements, look at the corresponding documentation.
+If you are interested in creating your own elements, look at the corresponding [documentation](CustomElements.md).
 
 ## Element
 Each element implementation has a file. That file not only defines the actual `GUIElement` implementation itself, but also the styles for that element. Some elements may also define multiple variations of the same element.
 ### Label
-The `Label` element is one of these classes, although you should probably only ever use one of them. The implementation defines two types of labels; a classic `Label` and a `StaticLabel`. The main difference is the usage of _rerender. `Label` does not override the _rerender method, and therefore does not have the expected performance savings. The `StaticLabel` class on the other hand, does override the _rerender method. This means that
+The `Label` element is one of these classes, although you should probably only ever use one of them. The implementation defines two types of labels; a classic `Label` and a `StaticLabel`. The main difference is the usage of _rerender. `Label` does not override the _rerender method, and therefore does not have the expected performance savings. The `StaticLabel` class on the other hand, does override the _rerender method. This means that, when you have text which changes pretty much every frame (for example a countdown with millisecond accuracy), you can use the basic `Label` class. For all other cases, it is recommended to use `StaticLabel`, since `StaticLabel`'s worst case (_rerender being called every frame) is just barely worse than `Label`. The API for both labels is identical.
+#### Label examples
+```python
+from pygame_utils_likeablejuniper import StaticLabel
+
+label = StaticLabel([10, 10, 200, 50], "Hello Pygame")
+
+while running:
+    label.update(pg.event.get())
+    label.draw(screen)
+```
 ### Button
+The `Button` element is, apart from the label, one of the most basic GUI elements you could think of. The button contains the expected on-click functionality, provided through a `Callable` type argument. You may pass a lambda or method reference which takes no arguments and returns any type, the result is just ignored.
+
+#### Button examples
+```python
+from pygame_utils_likeablejuniper import Button
+
+button = Button([10, 10, 200, 50], "Click Me!", lambda: print("I was clicked!"))
+
+while running:
+    button.update(pg.event.get())
+    button.draw(screen)
+```
 ### Container
 
 ## Style
