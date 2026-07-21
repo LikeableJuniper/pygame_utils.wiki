@@ -30,20 +30,26 @@ The rest of this document will focus on the subpackages and the classes containe
 The only significant class contained in the `core` subpackage is `GUIElement`. This is the base class for all major classes in the subpackage `element`. This class just describes some drawable and updatable element that the user can see and/or interact with. Its public API looks like this:
 ```python
 class GUIElement:
-    def __init__(self, rect: list[float], style: Style | None, base_style: Style)
+    def __init__(self, rect: list[float], style: Style | None, base_style: Style):
+        ...
     
-    def update(self, events: Iterable[pygame.Event])
+    def update(self, events: Iterable[pygame.Event]):
+        ...
 
-    def draw(self, screen: pygame.Surface)
+    def draw(self, screen: pygame.Surface):
+        ...
 
-    def update_style(self, style: Style)
+    def update_style(self, style: Style):
+        ...
 
-    def add_conditional_style(self, condition: Callable[[Self], bool], style: Style)
+    def add_conditional_style(self, condition: Callable[[Self], bool], style: Style):
+        ...
 ```
 
 `GUIElement` also has some protected and private methods. Of these, only the protected method is relevant for understanding how elements work:
 ```python
-def _rerender(self)
+def _rerender(self):
+    ...
 ```
 
 Each element also tracks certain builtin booleans which you can use in style conditions, for example `hovered`, `enabled` or `visible`.
@@ -78,7 +84,7 @@ If you are interested in creating your own elements, look at the corresponding [
 Each element implementation has a file. That file not only defines the actual `GUIElement` implementation itself, but also the styles for that element. Some elements may also define multiple variations of the same element.
 ### Label
 The `Label` element is one of these classes, although you should probably only ever use one of them. The implementation defines two types of labels; a classic `Label` and a `StaticLabel`. The main difference is the usage of _rerender. `Label` does not override the _rerender method, and therefore does not have the expected performance savings. The `StaticLabel` class on the other hand, does override the _rerender method. This means that, when you have text which changes pretty much every frame (for example a countdown with millisecond accuracy), you can use the basic `Label` class. For all other cases, it is recommended to use `StaticLabel`, since `StaticLabel`'s worst case (_rerender being called every frame) is just barely worse than `Label`. The API for both labels is identical.
-#### Label examples
+#### Label example
 ```python
 from pygame_utils_likeablejuniper import StaticLabel
 
@@ -89,22 +95,76 @@ while running:
     label.draw(screen)
 ```
 ### Button
-The `Button` element is, apart from the label, one of the most basic GUI elements you could think of. The button contains the expected on-click functionality, provided through a `Callable` type argument. You may pass a lambda or method reference which takes no arguments and returns any type, the result is just ignored.
+The `Button` element is, alongside the label, one of the most basic GUI elements you could think of. The button contains the expected on-click functionality, provided through a `Callable` type argument. You may pass a lambda or method reference which takes no arguments and returns any type, the result is just ignored.
 
-#### Button examples
+#### Button example
 ```python
 from pygame_utils_likeablejuniper import Button
 
-button = Button([10, 10, 200, 50], "Click Me!", lambda: print("I was clicked!"))
+def on_click():
+    print("I was clicked")
+
+button = Button([10, 10, 200, 50], "Click Me!", on_click)
 
 while running:
     button.update(pg.event.get())
     button.draw(screen)
 ```
 ### Container
+`Container`s are a special kind of element. They are still pretty basic in terms of GUIs, but they're quite different to labels and buttons. Containers can contain and manage multiple other `GUIElement`s and serve as a grouping element.
+
+All elements you add to a container will be managed by that container. What that means is that a forwards its `update` and `draw` calls to all child elements.
+#### Container example
+```python
+from pygame_utils_likeablejuniper import Label, Button, Container
+
+container = Container([10, 10, 780, 100])
+
+button = Button([210, 25, 200, 50], "Click Me!", on_click)
+container.add(button)
+
+label = Label([610, 25, 200, 50], "Hello")
+container.add(label)
+
+while running:
+    container.update(pg.event.get())
+    container.draw(screen)
+```
+
+Note how you only need one `update` and one `draw` call per loop, instead of the expected 2 (1 for each element). This is one of the main advantages of containers over raw lists.
+
+The other advantage is layouting, which will be discussed in the corresponding chapter.
 
 ## Style
+`Style` is the base class for all styles. Since each element has different style attributes, the base `Style` class does not define anything other than an abstract `apply()` method. However, this method is mainly used for internal advanced styling and should not be used by users for styling.
+
+Every element has a default style as a static class field. This means that, when constructing an element without submitting a style, there is still some default styling to fall back to. 
+
+In case you want to override the default style for a single element, you can create your own `Style` instance for that element type and populate it with the style attributes you want:
+
+#### Style example
+```python
+from pygame_utils_likeablejuniper import Label, LabelStyle
+
+label = Label([10, 10, 200, 50], "Styled Label", style=LabelStyle(color=(255, 0, 127)))
+```
+Notice how you don't need to fill all style attributes to create custom styles for single elements. The attributes you've left out will just be filled in by the element's default style.
+
+### TODO: Conditional Styling
+
 ### Theme
+A theme is a collection of `CompletedStyle` objects which can be collectively applied as a default to all elements they are for. A completed style is a special kind of style which requires all style attributes to have an assigned value. You can define a custom theme like:
+```python
+from pygame_utils_likeablejuniper import Theme, CompleteLabelStyle, CompleteButtonStyle
+
+custom_theme = Theme([
+    CompleteLabelStyle(background_color=(161, 253, 255), text_color=(0, 0, 0), font=pg.font.SysFont("Comic Sans", 18)),
+    CompleteButtonStyle(background_color=(161, 253, 255), border=Border(0, (0, 0, 0)), text_color=(0, 0, 0), font=pg.font.SysFont("Mono", 20))
+])
+
+custom_theme.apply() # applies the styles to all elements styled by this theme (here labels and buttons)
+```
+It is not necessary for themes to define styles for ALL element types, the ones left out will just stay on their default settings when the theme is aplied. This means you can also mix certain incomplete themes for more customizability.
 
 ## Layout
 ### Linear Layouts
