@@ -1,0 +1,2 @@
+# About
+pygame_utils_likeablejuniper is a PyPi package created and maintained by [LikeableJuniper](https://github.com/LikeableJuniper). It contains some basic GUI elements and features like styling and layouting. It's intended to be simple to use, with default styles and themes and low setup-per-element requirements.
