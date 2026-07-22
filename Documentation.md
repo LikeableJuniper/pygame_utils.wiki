@@ -215,4 +215,12 @@ custom_theme.apply() # applies the styles to all elements styled by this theme (
 It is not necessary for themes to define styles for ALL element types, the ones left out will just stay on their default settings when the theme is applied. This means you can also mix certain incomplete themes for more customizability.
 
 ## Layout
+One of the most powerful aspects of containers is layouting. Defined in the `layout` subpackage is a class `Layout`. The class' most relevant method is the `apply` method. This method takes a list of `GUIElement`s and reassigns their x and y coordinates based on the layout and the container rect. It is usually called from within the container's `_rerender` method and also when changes to the elements are made. An example `apply` method could look like:
+```python
+def apply(self, elements):
+    for element in elements:
+        element.rect[0] = 10
+        element.rect[1] = 10
+```
+This implementation just places all elements onto the same coordinates. It's not very useful, but it demonstrates how such a method could look. You can easily define your own layouts by extending the `Layout` class and overriding the `apply` method with your own implementation.
 ### Linear Layouts
