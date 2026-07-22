@@ -210,7 +210,7 @@ custom_theme = Theme([
 
 custom_theme.apply() # applies the styles to all elements styled by this theme (here labels and buttons)
 ```
-It is not necessary for themes to define styles for ALL element types, the ones left out will just stay on their default settings when the theme is aplied. This means you can also mix certain incomplete themes for more customizability.
+It is not necessary for themes to define styles for ALL element types, the ones left out will just stay on their default settings when the theme is applied. This means you can also mix certain incomplete themes for more customizability.
 
 ## Layout
 ### Linear Layouts
