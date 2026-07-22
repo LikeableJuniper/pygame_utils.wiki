@@ -97,6 +97,8 @@ while running:
 ### Button
 The `Button` element is, alongside the label, one of the most basic GUI elements you could think of. The button contains the expected on-click functionality, provided through a `Callable` type argument. You may pass a lambda or method reference which takes no arguments and returns any type, the result is just ignored.
 
+The button element also is the only element to have a default conditional style (a hover effect).
+
 #### Button example
 ```python
 from pygame_utils_likeablejuniper import Button
@@ -116,14 +118,14 @@ while running:
 All elements you add to a container will be managed by that container. What that means is that a forwards its `update` and `draw` calls to all child elements.
 #### Container example
 ```python
-from pygame_utils_likeablejuniper import Label, Button, Container
+from pygame_utils_likeablejuniper import StaticLabel, Button, Container
 
 container = Container([10, 10, 780, 100])
 
-button = Button([210, 25, 200, 50], "Click Me!", on_click)
+button = Button([190, 25, 200, 50], "Click Me!", on_click)
 container.add(button)
 
-label = Label([610, 25, 200, 50], "Hello")
+label = StaticLabel([610, 25, 200, 50], "Hello")
 container.add(label)
 
 while running:
@@ -142,16 +144,60 @@ Every element has a default style as a static class field. This means that, when
 
 In case you want to override the default style for a single element, you can create your own `Style` instance for that element type and populate it with the style attributes you want:
 
-#### Style example
+### Style example
 ```python
-from pygame_utils_likeablejuniper import Label, LabelStyle
+from pygame_utils_likeablejuniper import StaticLabel, LabelStyle
 
-label = Label([10, 10, 200, 50], "Styled Label", style=LabelStyle(color=(255, 0, 127)))
+label = StaticLabel([10, 10, 200, 50], "Styled Label", style=LabelStyle(color=(255, 0, 127)))
 ```
 Notice how you don't need to fill all style attributes to create custom styles for single elements. The attributes you've left out will just be filled in by the element's default style.
 
-### TODO: Conditional Styling
+### Conditional Styling
+This package does not give you the option to set specific hover/click/etc styles, instead, you get the option to set any condition for your styles. Using the `GUIElement` `add_conditional_style` method, you can define styles which only apply under a certain condition. Let's look at the method signature:
+```python
+def add_conditional_style(self, condition: Callable[[Self], bool], style: Style):
+        ...
+```
+As the first argument, the method takes a `Callable`, the 'condition' for this style. The `Callable` takes the `GUIElement` itself as an input and returns a `boolean`, true if the style should be applied and false if not. With the `GUIElement` argument, you can make use of the internally tracked booleans like `hovered`:
 
+#### Conditional styling example
+```python
+from pygame_utils_likeablejuniper import StaticLabel, LabelStyle
+
+label1 = StaticLabel([190, 10, 200, 50], "Hello condition") # at this point, label1 has only the default style
+label1.add_conditional_style(lambda label: label.hovered, LabelStyle(color=(0, 0, 255))) # this turns the label text blue when it is hovered
+
+counter = 0
+label2 = StaticLabel([610, 10, 200, 50], "Custom condition")
+label2.add_conditional_style(lambda label: counter > 3, LabelStyle(background_color=(255, 0, 0)))
+```
+
+Notice how you can even define custom conditions which do not make use of any internal booleans. These styles will still update correctly if you call `update` every frame.
+
+If you add multiple conditional styles to an element, they will be applied in the order that they are added. Lets say we have style A under condition a, style B under condition b and style C under condition c which were added to the element in that order.If only a and c are true, the styles will be applied like:
+
+is a true? yes, apply style A
+is b true? no, skip
+is c true? yes, apply style C
+
+This means that, if C has any style attributes in common with A, those from C will override those from A.
+
+You can even update conditional style attributes:
+```python
+from pygame_utils_likeablejuniper import StaticLabel, LabelStyle
+
+style = LabelStyle(color=(255, 0, 0))
+label = StaticLabel([300, 10, 200, 50], "Hello")
+label.add_conditional_style(lambda label: label.hovered, style)
+# later in the code
+style.color = (0, 255, 0)
+# THIS WILL NOT WORK
+style = LabelStyle(color=(0, 255, 0))
+```
+
+As long as you don't replace the entire reference, the conditional style will be updated as well
+
+There is currently no way to remove specific styles or define default conditional styles, although this might change in a future release.
 ### Theme
 A theme is a collection of `CompletedStyle` objects which can be collectively applied as a default to all elements they are for. A completed style is a special kind of style which requires all style attributes to have an assigned value. You can define a custom theme like:
 ```python
