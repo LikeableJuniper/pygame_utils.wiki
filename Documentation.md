@@ -174,10 +174,12 @@ label2.add_conditional_style(lambda label: counter > 3, LabelStyle(background_co
 
 Notice how you can even define custom conditions which do not make use of any internal booleans. These styles will still update correctly if you call `update` every frame.
 
-If you add multiple conditional styles to an element, they will be applied in the order that they are added. Lets say we have style A under condition a, style B under condition b and style C under condition c which were added to the element in that order.If only a and c are true, the styles will be applied like:
+If you add multiple conditional styles to an element, they will be applied in the order that they are added. Lets say we have style A under condition a, style B under condition b and style C under condition c which were added to the element in that order. If only a and c are true, the styles will be applied like:
 
 is a true? yes, apply style A
+
 is b true? no, skip
+
 is c true? yes, apply style C
 
 This means that, if C has any style attributes in common with A, those from C will override those from A.
