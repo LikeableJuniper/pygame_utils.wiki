@@ -224,3 +224,18 @@ def apply(self, elements):
 ```
 This implementation just places all elements onto the same coordinates. It's not very useful, but it demonstrates how such a method could look. You can easily define your own layouts by extending the `Layout` class and overriding the `apply` method with your own implementation.
 ### Linear Layouts
+The package comes with two predefined linear layouts, a `HorizontalLayout` and a `VerticalLayout`. Adding these to a container makes the container place its elements either in a horizontal or vertical centered line.
+
+Similar to styling with elements, you can also add layout parameters with the `LayoutParams` class. This class so far only contains the `gap` attribute, which defines how much space there should be between elements.
+
+### Layout example
+```python
+from pygame_utils_likeablejuniper import StaticLabel, Container, VerticalLayout, LayoutParams
+
+container = Container([10, 10, 780, 780], VerticalLayout(LayoutParams(gap=20)))
+container.add(StaticLabel([0, 0, 200, 50]), "Hello 1")
+container.add(StaticLabel([0, 0, 200, 50]), "Hello 2")
+container.add(StaticLabel([0, 0, 200, 50]), "Hello 3")
+```
+
+Notice how you don't need to specify x and y coordinates when using a container with a layout, since the layout overrides x and y coordinates anyway.
