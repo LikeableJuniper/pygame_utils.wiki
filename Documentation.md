@@ -78,7 +78,7 @@ Whenever something about an element changes that influences the way it is displa
 
 Since this method is only protected, it can and should be overriden by extending classes. Since most elements define properties which are unique to them, they also need extra render logic. To keep performance high, it is not recommended to calculate that data every frame, and instead calculate it during _rerender and then save it to instance variables.
 
-If you are interested in creating your own elements, look at the corresponding [documentation](https://github.com/LikeableJuniper/pygame_utils/wiki/CustomElements).
+If you are interested in creating your own elements, look at the corresponding [documentation](https://github.com/LikeableJuniper/pygame_utils/wiki/CustomElements) after reading this page.
 
 ## Element
 Each element implementation has a file. That file not only defines the actual `GUIElement` implementation itself, but also the styles for that element. Some elements may also define multiple variations of the same element.
