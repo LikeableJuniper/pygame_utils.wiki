@@ -197,7 +197,7 @@ style.color = (0, 255, 0)
 style = LabelStyle(color=(0, 255, 0))
 ```
 
-As long as you don't replace the entire reference, the conditional style will be updated as well
+As long as you don't replace the entire reference, the conditional style will be updated as well.
 
 There is currently no way to remove specific styles or define default conditional styles, although this might change in a future release.
 ### Theme
@@ -239,3 +239,20 @@ container.add(StaticLabel([0, 0, 200, 50]), "Hello 3")
 ```
 
 Notice how you don't need to specify x and y coordinates when using a container with a layout, since the layout overrides x and y coordinates anyway.
+
+There is also a `GridLayout`, which orders the elements in a grid. You can specify the grid direction (which axis is filled first) using the `direction` property of `LayoutParams` (0 for x-axis and 1 for y-axis). When using a `GridLayout`, you may also specify a `Vector` as `gap`, which will result in different gaps horizontally and vertically.
+
+### GridLayout example
+```python
+from pygame_utils_likeablejuniper import StaticLabel, Container, VerticalLayout, LayoutParams
+from vectors_likeablejuniper import Vector
+
+container = Container([10, 10, 780, 500], GridLayout(LayoutParams(direction=1, gap=Vector(20, 70))))
+container.add(StaticLabel([0, 0, 200, 200]), "Hello 1")
+container.add(StaticLabel([0, 0, 400, 200]), "Hello 2")
+container.add(StaticLabel([0, 0, 200, 200]), "Hello 3")
+```
+
+In this example, the third element is placed in a new column because the first two elements, together with the gap between them, occupy the full available height: `200 + 70 + 200 = 470` pixels out of the 500 available. The new column is separated from the previous one by a 20-pixel gap, as specified by `gap`; this spacing is measured from the widest element in the preceding column.
+
+If an element is too large to fit within the container along the `GridLayout`'s main axis, it is placed in a new row or column instead. In this case, the element is allowed to extend beyond the container along the main axis, resulting in some overflow.
