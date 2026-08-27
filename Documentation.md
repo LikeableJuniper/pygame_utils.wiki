@@ -156,7 +156,7 @@ label.update_style(LabelStyle(text_color=(255, 255, 0)))
 ```
 Notice how you don't need to fill all style attributes to create custom styles for single elements. The attributes you've left out will just be filled in by the element's default style.
 
-The call to `update_style()` also only updates the given properties (here text_color) and leaves the unspecified properties on their original value.
+The call to `update_style()` also only updates the given properties (here `text_color`) and leaves the unspecified properties on their original value.
 
 ### Conditional Styling
 This package does not give you the option to set specific hover/click/etc styles, instead, you get the option to set any condition for your styles. Using the `GUIElement` `add_conditional_style` method, you can define styles which only apply under a certain condition. Let's look at the method signature:
