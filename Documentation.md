@@ -142,15 +142,21 @@ The other advantage is layouting, which will be discussed in the corresponding c
 
 Every element has a default style as a static class field. This means that, when constructing an element without submitting a style, there is still some default styling to fall back to. 
 
+The `update_style()` method allows you to change an elements unconditional style during runtime.
+
 In case you want to override the default style for a single element, you can create your own `Style` instance for that element type and populate it with the style attributes you want:
 
 ### Style example
 ```python
 from pygame_utils_likeablejuniper import StaticLabel, LabelStyle
 
-label = StaticLabel([10, 10, 200, 50], "Styled Label", style=LabelStyle(color=(255, 0, 127)))
+label = StaticLabel([10, 10, 200, 50], "Styled Label", style=LabelStyle(text_color=(255, 0, 127), background_color=(0, 255, 0)))
+# later in the code
+label.update_style(LabelStyle(text_color=(255, 255, 0)))
 ```
 Notice how you don't need to fill all style attributes to create custom styles for single elements. The attributes you've left out will just be filled in by the element's default style.
+
+The call to `update_style()` also only updates the given properties (here text_color) and leaves the unspecified properties on their original value.
 
 ### Conditional Styling
 This package does not give you the option to set specific hover/click/etc styles, instead, you get the option to set any condition for your styles. Using the `GUIElement` `add_conditional_style` method, you can define styles which only apply under a certain condition. Let's look at the method signature:
@@ -165,7 +171,7 @@ As the first argument, the method takes a `Callable`, the 'condition' for this s
 from pygame_utils_likeablejuniper import StaticLabel, LabelStyle
 
 label1 = StaticLabel([190, 10, 200, 50], "Hello condition") # at this point, label1 has only the default style
-label1.add_conditional_style(lambda label: label.hovered, LabelStyle(color=(0, 0, 255))) # this turns the label text blue when it is hovered
+label1.add_conditional_style(lambda label: label.hovered, LabelStyle(text_color=(0, 0, 255))) # this turns the label text blue when it is hovered
 
 counter = 0
 label2 = StaticLabel([610, 10, 200, 50], "Custom condition")
@@ -188,13 +194,13 @@ You can even update conditional style attributes:
 ```python
 from pygame_utils_likeablejuniper import StaticLabel, LabelStyle
 
-style = LabelStyle(color=(255, 0, 0))
+style = LabelStyle(text_color=(255, 0, 0))
 label = StaticLabel([300, 10, 200, 50], "Hello")
 label.add_conditional_style(lambda label: label.hovered, style)
 # later in the code
 style.color = (0, 255, 0)
 # THIS WILL NOT WORK
-style = LabelStyle(color=(0, 255, 0))
+style = LabelStyle(text_color=(0, 255, 0))
 ```
 
 As long as you don't replace the entire reference, the conditional style will be updated as well.
