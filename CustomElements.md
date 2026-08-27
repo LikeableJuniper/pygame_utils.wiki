@@ -90,7 +90,7 @@ At this point, `CustomElement` is already a GUI element and inherits the behavio
 
 The purpose of subclassing is to add behavior specific to your element without having to reimplement the functionality that `GUIElement` already provides, like `hovered` or `enabled`.
 
-For example, if you are creating a progress bar, button, image widget, or custom control, the custom behavior belongs in the subclass.
+For example, if you are creating a progress bar, image widget, or custom control, the custom behavior belongs in the subclass.
 
 ### Define the element's styles
 
@@ -120,13 +120,13 @@ class CustomElementStyle(Style):
     outline_width: int | None = None
 ```
 
-Note that when you supply a style which has the `background_color` or `border` (with the corresponding `Border` class from this package as type) properties, those properties are automatically applied and drawn, as they are already checked for in `GUIElement`. Despite a `border` property already being defined in `GUIElement`, we will use the very similar and simple `outline_color` property here, to showcase using custom styles.
-
 Keeping these values in a style class means they can be configured independently of the element's behavior.
+
+Note that when you supply a style which has the `background_color` or `border` (with the corresponding `Border` class from this package as type) properties, those properties are automatically applied and drawn, as they are already checked for in `GUIElement`. Despite a `border` property already being defined in `GUIElement`, we will use the very similar and simple `outline_color` property here, to showcase using custom styles.
 
 ### Define the complete style
 
-Custom elements generally need a complete style containing the values that should exist after style resolution. This class is usually identical to the base class, except that now all properties should not have `| None` in their type and should not be optional.
+Custom elements also need a complete style containing the values that should exist after style resolution. This class is usually identical to the base class, except that now all properties should not have `| None` in their type and should not be optional.
 
 Define a second style class for those required values:
 
@@ -206,7 +206,7 @@ and `style=style` in the base constructor.
 
 This is the optional style supplied by the caller which gets resolved against the elements base style inside the `GUIElement` constructor.
 
-After initialization, the custom element can use the resolved style through self.style.
+After initialization, the custom element can use the resolved style through `self.style`.
 
 ### Override draw() to add custom rendering
 
@@ -258,6 +258,8 @@ def draw(self, screen):
 ```
 
 This would only mean you have to implement `background_color` and `border` yourself, nothing else will change.
+
+When drawing, you may rely fully on the style in `self.style`, as the conditional styles are automatically merged into that instance variable if you call `update()` correctly.
 
 ### Override update() for custom behavior
 
@@ -312,7 +314,7 @@ class CustomElement(GUIElement[CustomElementStyle, CompleteCustomElementStyle]):
 
 The important distinction is:
 
-`draw()` handles how the element is rendered and `update()` handles how the element responds to events or changes state
+`draw()` handles how the element is rendered and `update()` handles how the element responds to events or changes state.
 
 ### Override other behavior when necessary
 
@@ -378,6 +380,8 @@ individual element with `element.update_style(...)`
 
 entire element class with `CustomElement.default_style`
 
+This also allows complete styles for that element to be added to a `Theme`, since `Theme` relies on the completed style's `apply()` method for default styles.
+
 ### Use the custom element
 
 Once the class is implemented, it can be used anywhere a normal `GUIElement` can be used.
@@ -396,6 +400,15 @@ custom_element = CustomElement([0, 0, 300, 50],
         outline_color=(0, 255, 0)
     ),
 )
+```
+
+Using the custom element in a container:
+
+```python
+container = Container([0, 0, 500, 500], VerticalLayout())
+
+element = CustomElement([0, 0, 200, 50])
+container.add(element)
 ```
 
 The container and layout system does not need to know that this is a custom class. The element participates in the GUI system through its `GUIElement` interface.
@@ -425,6 +438,7 @@ class CustomElementStyle(Style):
 class CompleteCustomElementStyle(Style):
     outline_color: pg.typing.ColorLike
 
+    # IMPORTANT: forward reference using '<type>', since CompleteCustomElementStyle and CustomElement rely on each other
     def apply(self, target: 'CustomElement | None' = None):
         if target:
             target.update_style(self)
