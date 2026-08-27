@@ -316,6 +316,36 @@ The important distinction is:
 
 `draw()` handles how the element is rendered and `update()` handles how the element responds to events or changes state.
 
+### Override _rerender() for optimization
+The `_rerender()` method of an element is responsible for calculating all drawing-relevant data, like recalculating style from conditional styles or rerendering fonts. When creating a custom element, you generally shouldn't calculate cacheable data every time `draw()` is called. Unfortunately, this also makes updating drawing-relevant data more complicated. Let's take a slightly modified `StaticLabel` as an example:
+
+```python
+class StaticLabel:
+    def __init__(self, rect, text, style):
+        self.rect = rect
+        self.text = text
+        self.style = style
+    
+    def set_text(self, text):
+        self.text = text
+        self._rerender()
+    ...
+    def _rerender(self):
+        super()._rerender()
+        topLeft = Vector(self.rect[:2])
+        widthHeight = Vector(self.rect[2:])
+        self.text_surface = self.style.font.render(self.text, True, self.style.text_color)
+        self.text_rect = self.text_surface.get_rect(center=(topLeft + 0.5*widthHeight).components)
+```
+
+As you can see, `_rerender()` is responsible for rerendering the text and recalculating its position so it's still centered in the `StaticLabel`.
+
+One important thing to note is the not really python-like `set_text()` method. Since just setting the text property from outside the class with something like `label.text = "New Text"` would not automatically trigger a rerender of the text, you would not see any changes. Thus, a setter method is required so that we can also run the `_rerender()` method every time the text is changed.
+
+You should also implement setters for drawing-relevant properties in your class, since calling `_rerender()` sparsely is one of the main optimization points of the method and calling it manually from outside the class is not recommended.
+
+And as always, make sure to call `super()._rerender()` before doing your own calculations, since you would lose conditional style evaluation and 
+
 ### Override other behavior when necessary
 
 `draw()` and `update()` are the main extension points, but a custom element does not have to stop there.
