@@ -344,7 +344,7 @@ One important thing to note is the not really python-like `set_text()` method. S
 
 You should also implement setters for drawing-relevant properties in your class, since calling `_rerender()` sparsely is one of the main optimization points of the method and calling it manually from outside the class is not recommended.
 
-And as always, make sure to call `super()._rerender()` before doing your own calculations, since you would lose conditional style evaluation and 
+And as always, make sure to call `super()._rerender()` before doing your own calculations, since you would lose conditional style evaluation and the automatic background.
 
 ### Override other behavior when necessary
 
