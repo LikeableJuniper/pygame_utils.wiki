@@ -33,7 +33,7 @@ class GUIElement:
     def __init__(self, rect: list[float], style: Style | None, base_style: Style):
         ...
     
-    def update(self, events: Iterable[pygame.Event]):
+    def update(self, events: Iterable[pygame.Event], dt: float):
         ...
 
     def draw(self, screen: pygame.Surface):
@@ -62,7 +62,7 @@ You may optionally pass a `Style`-object, but this will be covered in the corres
 ### update and draw
 Every `GUIElement` has a hook for reacting to pygame events such as button presses or scrolling. Each element also has a method which draws the element to the given pygame surface. Since you create the elements, *you* are responsible for calling these methods. The methods need to be called every frame and always need to be passed the correct parameters or they will not work.
 
-The `update` method requires an `Iterable` of pygame events, which you can obtain simply by calling `pg.event.get()` every frame and passing the result to the element.
+The `update` method requires an `Iterable` of pygame events, which you can obtain simply by calling `pg.event.get()` every frame and passing the result to the element. Make sure to call `pg.event.get()` exactly once every frame, since it clears the event queue. Since you likely want to iterate over the events yourself, you should probably save the result of the `pg.event.get()` call in a variable and then iterate through that variable instead. The `update` method also expects a `dt` value, which you can obtain by creating a `pg.time.Clock` object and calling its `pg.time.Clock.tick(fps)` method every frame. That method then returns the time elapsed since the last call and you may pass that value to the `update` method.
 
 The `draw` method requires a pygame surface, this should usually be your `screen` (or similar) variable obtained via `pg.display.get_surface()` or `pg.display.set_mode()`. If you know what you're doing, you may also specify any surface to split your application into multiple separately drawable surfaces.
 
@@ -91,7 +91,7 @@ from pygame_utils_likeablejuniper import StaticLabel
 label = StaticLabel([10, 10, 200, 50], "Hello Pygame")
 
 while running:
-    label.update(pg.event.get())
+    label.update(pg.event.get(), clock.tick(60))
     label.draw(screen)
 ```
 ### Button
@@ -109,7 +109,7 @@ def on_click():
 button = Button([10, 10, 200, 50], "Click Me!", on_click)
 
 while running:
-    button.update(pg.event.get())
+    button.update(pg.event.get(), clock.tick(60))
     button.draw(screen)
 ```
 ### Container
@@ -129,7 +129,7 @@ label = StaticLabel([610, 25, 200, 50], "Hello")
 container.add(label)
 
 while running:
-    container.update(pg.event.get())
+    container.update(pg.event.get(), clock.tick(60))
     container.draw(screen)
 ```
 

@@ -14,6 +14,7 @@ from pygame_utils_likeablejuniper.style.style import Style
 
 pg.init()
 screen = pg.display.set_mode((800, 600))
+clock = pg.time.Clock()
 
 @dataclass
 class CustomElementStyle(Style):
@@ -54,7 +55,7 @@ while playing:
         if event.type == pg.QUIT:
             playing = False
 
-    container.update(pg.event.get())
+    container.update(pg.event.get(), clock.tick(60))
     container.draw(screen)
     pg.display.flip()
 ```
@@ -271,8 +272,8 @@ If your custom element needs its own update logic, override `update()`:
 from typing import Iterable
 
 @override
-def update(self, events: Iterable[pg.Event]):
-    super().update(events)
+def update(self, events: Iterable[pg.Event], dt: float):
+    super().update(events, dt)
 
     # Custom update logic
 ```
@@ -283,8 +284,8 @@ For example, a custom element might react to a mouse button:
 
 ```python
 @override
-def update(self, events):
-    super().update(events)
+def update(self, events, dt):
+    super().update(events, dt)
 
     for event in events:
         if event.type == pg.MOUSEBUTTONDOWN:
@@ -302,8 +303,8 @@ class CustomElement(GUIElement[CustomElementStyle, CompleteCustomElementStyle]):
         self.clicked = False
 
     @override
-    def update(self, events):
-        super().update(events)
+    def update(self, events, dt):
+        super().update(events, dt)
         
         self.clicked = False
         for event in events:
@@ -509,8 +510,8 @@ class CustomElement(GUIElement[CustomElementStyle, CompleteCustomElementStyle]):
 
     # Customize behavior when necessary.
     @override
-    def update(self, events):
-        super().update(events)
+    def update(self, events, dt):
+        super().update(events, dt)
 
         # Custom update logic goes here.
 ```
